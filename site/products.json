@@ -1,0 +1,17 @@
+[
+{"id":"mb-sig","b":"Montblanc","n":"Signature","ml":"90 ml","c":"femme","price":650,"tag":"last","col":["#f2efe9","#c9c3b8"],"cap":"#e8e4dc","sh":"rect"},
+{"id":"ky-v28","b":"Kayali","n":"Vanilla 28","ml":"","c":"femme","price":null,"col":["#a3173f","#d24a72"],"cap":"#e9d9a8","sh":"facet"},
+{"id":"gc-bi","b":"Gucci","n":"Bloom Intense","ml":"","c":"femme","price":null,"col":["#1d1a1a","#3a3330"],"cap":"#2b2524","sh":"rect","lab":"#e7c98c"},
+{"id":"gc-ba","b":"Gucci","n":"Bloom Ambrosia di Fiori","ml":"","c":"femme","price":null,"col":["#c0182c","#e2475a"],"cap":"#b3121f","sh":"rect","lab":"#f6d9c6"},
+{"id":"pr-par","b":"Prada","n":"Paradoxe","ml":"","c":"femme","price":null,"col":["#f0a58a","#f7c9b4"],"cap":"#f6dfd3","sh":"tri"},
+{"id":"jpg-sc","b":"Jean Paul Gaultier","n":"Scandal","ml":"","c":"femme","price":null,"col":["#e8738c","#f5aebb"],"cap":"#e5c27b","sh":"round"},
+{"id":"gv-int","b":"Givenchy","n":"L'Interdit Rouge","ml":"","c":"femme","price":null,"col":["#5a0f22","#8a2540"],"cap":"#3a0a16","sh":"round"},
+{"id":"zv-tih","b":"Zadig & Voltaire","n":"This is Her!","ml":"","c":"femme","price":null,"col":["#f1dfe2","#fbeff1"],"cap":"#ece3e3","sh":"rect"},
+{"id":"jc-iwc","b":"Jimmy Choo","n":"I Want Choo","ml":"","c":"femme","price":null,"col":["#e9d38f","#f6eac2"],"cap":"#cfa947","sh":"round"},
+{"id":"dr-sv","b":"Dior","n":"Sauvage","ml":"","c":"homme","price":null,"col":["#1d2133","#3b4263"],"cap":"#16171f","sh":"tall"},
+{"id":"pc-1mr","b":"Rabanne","n":"1 Million Royal","ml":"","c":"homme","price":null,"col":["#caa03a","#ecd27e"],"cap":"#9c7a22","sh":"bar"},
+{"id":"vs-cn","b":"Versace","n":"Crystal Noir","ml":"","c":"femme","price":null,"col":["#141218","#3a3542"],"cap":"#0c0b0f","sh":"facet"},
+{"id":"mfk-br","b":"Maison Francis Kurkdjian","n":"Baccarat Rouge 540","ml":"","c":"niche","price":null,"col":["#8e1730","#c0304e"],"cap":"#d9b15a","sh":"rect","tag":"new"},
+{"id":"ac-sac","b":"Sélection","n":"Sacs de marque","ml":"","c":"acc","price":null,"col":["#222","#444"],"cap":"#c9a24a","sh":"bag"},
+{"id":"ac-mt","b":"Sélection","n":"Montres","ml":"","c":"acc","price":null,"col":["#d8b25c","#f0d898"],"cap":"#333","sh":"watch"}
+]

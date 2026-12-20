@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Authentic Sisterly</title>
-<meta name="claude:search" content="Démo de site vitrine pour une boutique en ligne de parfums originaux, sacs et accessoires au Maroc, avec menu latéral, cercles de catégories et bannière défilante. On parcourt le catalogue par catégorie ou par marque, on ajoute au panier et on envoie la commande sur WhatsApp. Style rose poudré et doré avec logo à couronne, avis clientes, étapes de commande et FAQ, en français ou en darija.">
+<meta name="claude:search" content="Site vitrine pour une boutique en ligne de parfums originaux, sacs et accessoires au Maroc, avec menu latéral, cercles de catégories et bannière défilante. On parcourt le catalogue par catégorie ou par marque, on ajoute au panier et on envoie la commande sur WhatsApp. Style rose poudré et doré avec logo à couronne, avis clientes, étapes de commande et FAQ, en français ou en darija.">
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -19,6 +19,7 @@
 --gold:light-dark(#b88a2e,#e2bd6a);--card:light-dark(#fff,#24131c);--line:light-dark(#f0d3de,#46263a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -137,6 +138,8 @@ header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card .pic{aspect-ratio:1/1;background:linear-gradient(160deg,var(--blush),light-dark(#fff,#2f1823));display:grid;place-items:center;position:relative}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+.slide .art img.star{border-radius:18px;width:min(80%,320px);aspect-ratio:1;object-fit:cover}
 .card .pic svg{height:78%;filter:drop-shadow(0 12px 12px rgba(80,20,45,.2))}
 .tag{position:absolute;top:12px;inset-inline-start:12px;background:var(--gold);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
 .tag.out{background:var(--soft)}
@@ -250,8 +253,8 @@ footer p{margin:.2em 0}
       <div><span class="k" data-t="sl1k">Authentic Sisterly</span><h2 data-t="sl1h">100 % authentiques</h2><p data-t="sl1p">Parfums homme, femme et de niche, sacs et accessoires originaux, à prix attractifs.</p><a class="btn" href="#catalogue" data-t="cta1">Voir le catalogue</a></div>
       <div class="art"><img src="logo.jpg" alt=""></div>
     </div>
-    <div class="slide s2">
-      <div><span class="k" data-t="sl2k">Dernières pièces</span><h2>Montblanc Signature</h2><p data-t="sl2p">Eau de parfum 90 ml, à 650 DH. Dépêchez-vous, il en reste très peu.</p><button class="btn" id="slideadd" data-t="sl2b">Ajouter au panier</button></div>
+    <div class="slide s2" id="slide2">
+      <div><span class="k" id="sl2k"></span><h2 id="sl2h"></h2><p id="sl2p"></p><button class="btn" id="slideadd" data-t="sl2b">Ajouter au panier</button></div>
       <div class="art" id="art2"></div>
     </div>
     <div class="slide s3">
@@ -285,7 +288,6 @@ footer p{margin:.2em 0}
       <select class="sort" id="sort" aria-label="Trier"><option value="def" data-t="so1">Trier : sélection</option><option value="asc" data-t="so2">Prix croissant</option><option value="desc" data-t="so3">Prix décroissant</option><option value="az" data-t="so4">De A à Z</option></select>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note" data-t="demo">Démo : les produits viennent des avis clientes ; seul le prix du Montblanc Signature est réel. Votre femme ajoutera ses photos et ses prix.</p>
   </div>
 </section>
 
@@ -411,7 +413,8 @@ const WA = '212662151894';
 const waLink = t => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
 
 // Produits de démo (vus dans les avis clientes). price:null = prix sur WhatsApp
-const P = [
+// Produits de secours si products.json ne se charge pas
+let P = [
  {id:'mb-sig',b:'Montblanc',n:'Signature',ml:'90 ml',c:'femme',price:650,tag:'last',col:['#f2efe9','#c9c3b8'],cap:'#e8e4dc',sh:'rect'},
  {id:'ky-v28',b:'Kayali',n:'Vanilla 28',ml:'',c:'femme',price:null,col:['#a3173f','#d24a72'],cap:'#e9d9a8',sh:'facet'},
  {id:'gc-bi',b:'Gucci',n:'Bloom Intense',ml:'',c:'femme',price:null,col:['#1d1a1a','#3a3330'],cap:'#2b2524',sh:'rect',lab:'#e7c98c'},
@@ -430,10 +433,10 @@ const P = [
 ];
 
 const T = {
-fr:{news:'Nouveautés',decant:'Décants',brands:'Marques',reviews:'Avis clientes',howm:'Comment commander',faqm:'Questions fréquentes',brand:'Marque',promo:['Livraison partout au Maroc · Paiement à la livraison','Produits 100 % authentiques','Décants disponibles : testez avant d\'acheter','Un échantillon gratuit offert avec chaque commande'],all:'Tout',femme:'Femme',homme:'Homme',niche:'Niche',acc:'Sacs & accessoires',new:'Nouveauté',last:'Dernières pièces',add:'Ajouter',ask:'Prix sur WhatsApp',askbtn:'Demander',none:'Aucun produit trouvé.',empty:'Votre panier est vide.',added:'Ajouté au panier',
+fr:{news:'Nouveautés',decant:'Décants',brands:'Marques',reviews:'Avis clientes',howm:'Comment commander',faqm:'Questions fréquentes',brand:'Marque',promo:['Livraison partout au Maroc · Paiement à la livraison','Produits 100 % authentiques','Décants disponibles : testez avant d\'acheter','Un échantillon gratuit offert avec chaque commande'],all:'Tout',femme:'Femme',homme:'Homme',niche:'Niche',acc:'Sacs & accessoires',new:'Nouveauté',last:'Dernières pièces',out:'Épuisé',add:'Ajouter',ask:'Prix sur WhatsApp',askbtn:'Demander',none:'Aucun produit trouvé.',empty:'Votre panier est vide.',added:'Ajouté au panier',
  hello:'Bonjour Authentic Sisterly, je voudrais commander :',name:'Nom',city:'Ville',addr:'Adresse',pay:'Paiement',note:'Remarque',total:'Total produits',priceask:'prix à confirmer',askmsg:'Bonjour, quel est le prix de ',decmsg:'Bonjour, je voudrais des décants. Quels parfums sont disponibles ?',hi:'Bonjour Authentic Sisterly, je voudrais des informations.',
  faq:[['Les produits sont-ils vraiment authentiques ?','Oui. Tous les parfums, sacs et accessoires sont des produits originaux. N\'hésitez pas à demander des photos ou une vidéo avant de commander.'],['Livrez-vous dans ma ville ?','Oui, la livraison est possible partout au Maroc. Les frais dépendent de la ville et sont confirmés sur WhatsApp avant l\'envoi.'],['Comment puis-je payer ?','En espèces, à la livraison. Vous ouvrez et vérifiez votre commande devant le livreur, puis vous payez.'],['Avez-vous une boutique ?','Non, la vente se fait uniquement en ligne, sur WhatsApp et Instagram.'],['Puis-je tester un parfum avant ?','Oui, grâce aux décants : de petits flacons remplis à partir du parfum original.'],['Un produit n\'est pas sur le site ?','Écrivez-nous : de nouveaux parfums arrivent régulièrement, et nous pouvons vous dire s\'il est disponible.']]},
-ar:{news:'الجديد',decant:'ديكانت',brands:'الماركات',reviews:'آراء الكليانات',howm:'كيفاش تكوموندي',faqm:'أسئلة متكررة',brand:'الماركة',promo:['التوصيل لكاع المغرب · الخلاص عند التوصيل','منتوجات أصلية 100%','الديكانت كاين: جربي قبل ما تشري','عينة فابور مع كل كوموند'],all:'كلشي',femme:'عيالات',homme:'رجال',niche:'نيش',acc:'صيكان و أكسسوارات',new:'جديد',last:'آخر القطع',add:'زيدي',ask:'الثمن فالواتساب',askbtn:'سولي',none:'ما لقينا حتى منتوج.',empty:'السلة خاوية.',added:'تزاد للسلة',
+ar:{news:'الجديد',decant:'ديكانت',brands:'الماركات',reviews:'آراء الكليانات',howm:'كيفاش تكوموندي',faqm:'أسئلة متكررة',brand:'الماركة',promo:['التوصيل لكاع المغرب · الخلاص عند التوصيل','منتوجات أصلية 100%','الديكانت كاين: جربي قبل ما تشري','عينة فابور مع كل كوموند'],all:'كلشي',femme:'عيالات',homme:'رجال',niche:'نيش',acc:'صيكان و أكسسوارات',new:'جديد',last:'آخر القطع',out:'سالا',add:'زيدي',ask:'الثمن فالواتساب',askbtn:'سولي',none:'ما لقينا حتى منتوج.',empty:'السلة خاوية.',added:'تزاد للسلة',
  hello:'السلام Authentic Sisterly، بغيت نطلب:',name:'الاسم',city:'المدينة',addr:'العنوان',pay:'الخلاص',note:'ملاحظة',total:'المجموع',priceask:'الثمن غادي يتأكد',askmsg:'السلام، شحال الثمن ديال ',decmsg:'السلام، بغيت ديكانت. شنو هوما العطور لي كاينين؟',hi:'السلام Authentic Sisterly، بغيت شي معلومات.',
  faq:[['واش المنتوجات أصلية بصح؟','إيه. كاع العطور والصيكان والأكسسوارات أصلية. تقدري تطلبي تصاور ولا فيديو قبل ما تكوموندي.'],['واش كتوصلو لمدينتي؟','إيه، التوصيل لكاع المدن ديال المغرب. ثمن التوصيل على حساب المدينة وكنأكدوه فالواتساب.'],['كيفاش نخلص؟','كاش عند التوصيل. كتحلي الكوموند و كتشوفيها قدام الليفرور، من بعد كتخلصي.'],['واش عندكم محل؟','لا، البيع غير أونلاين فالواتساب و إنستغرام.'],['واش نقدر نجرب العطر قبل؟','إيه، بالديكانت: قراعي صغار معمرين من العطر الأصلي.'],['منتوج ما كاينش فالسيت؟','صيفطي لينا ميساج، كيوصلو عطور جداد ديما.']]}
 };
@@ -466,7 +469,7 @@ const t=k=>T[lang][k];
 
 // bouteilles dessinées (pas de logos de marques)
 function bottle(p){
- const [a,b]=p.col, cap=p.cap, g='g'+p.id;
+ const [a,b]=p.col||['#c4386a','#e88aab'], cap=p.cap||'#d8b25c', g='g'+String(p.id).replace(/\W/g,'');
  const grad=`<defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset=".45" stop-color="${a}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs>`;
  const S={
   rect:`<rect x="48" y="10" width="34" height="34" rx="4" fill="${cap}"/><rect x="54" y="42" width="22" height="12" fill="${cap}" opacity=".8"/><rect x="15" y="54" width="100" height="136" rx="10" fill="url(#${g})"/><rect x="38" y="100" width="54" height="44" fill="none" stroke="${p.lab||'#fff'}" stroke-opacity=".8" stroke-width="2"/>`,
@@ -478,13 +481,29 @@ function bottle(p){
   bag:`<path d="M40 80q0-50 25-50t25 50" fill="none" stroke="${b}" stroke-width="7"/><path d="M14 80h102l-8 110H22z" fill="url(#${g})"/><rect x="56" y="104" width="18" height="12" rx="2" fill="${cap}"/>`,
   watch:`<rect x="48" y="6" width="34" height="60" rx="8" fill="${a}"/><rect x="48" y="134" width="34" height="60" rx="8" fill="${a}"/><circle cx="65" cy="100" r="44" fill="url(#${g})"/><circle cx="65" cy="100" r="34" fill="#fffaf0"/><path d="M65 100V76M65 100l16 8" stroke="${cap}" stroke-width="4" stroke-linecap="round"/>`
  };
- return `<svg viewBox="0 0 130 200" aria-hidden="true">${grad}${S[p.sh]}</svg>`;
+ return `<svg viewBox="0 0 130 200" aria-hidden="true">${grad}${S[p.sh]||S.rect}</svg>`;
 }
 
 const cats=['all','news','femme','homme','niche','acc'];
 const circ=[['femme','ky-v28'],['homme','dr-sv'],['niche','mfk-br'],['news','pr-par'],['decant','jpg-sc'],['acc','ac-sac']];
-const brands=[...new Set(P.filter(p=>p.b!=='Sélection').map(p=>p.b))].sort();
-const mini=id=>bottle(Object.assign({},P.find(p=>p.id===id),{id:'m'+id}));
+let brands=[];
+const calcBrands=()=>{brands=[...new Set(P.filter(p=>p.b&&p.b!=='Sélection').map(p=>p.b))].sort()};
+calcBrands();
+// dessins fixes (ne dépendent pas des produits)
+const ICON={
+ 'ky-v28':{col:['#a3173f','#d24a72'],cap:'#e9d9a8',sh:'facet'},'dr-sv':{col:['#1d2133','#3b4263'],cap:'#16171f',sh:'tall'},
+ 'mfk-br':{col:['#8e1730','#c0304e'],cap:'#d9b15a',sh:'rect'},'pr-par':{col:['#f0a58a','#f7c9b4'],cap:'#f6dfd3',sh:'tri'},
+ 'jpg-sc':{col:['#e8738c','#f5aebb'],cap:'#e5c27b',sh:'round'},'ac-sac':{col:['#222','#444'],cap:'#c9a24a',sh:'bag'},
+ 'gv-int':{col:['#5a0f22','#8a2540'],cap:'#3a0a16',sh:'round'},'mb-sig':{col:['#f2efe9','#c9c3b8'],cap:'#e8e4dc',sh:'rect'}};
+const mini=id=>bottle(Object.assign({},ICON[id],{id:'m'+id}));
+const pic=(p,cls)=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.b+' '+p.n)}" loading="lazy" class="${cls||''}">`:bottle(p);
+function renderStar(){
+ const v=P.find(p=>p.tag==='last'&&!p.out)||P.find(p=>p.tag==='new'&&!p.out);
+ $('slide2').hidden=!v; if(!v) return;
+ $('sl2k').textContent=t(v.tag); $('sl2h').textContent=v.n;
+ $('sl2p').textContent=[v.b,v.ml,v.price?v.price+' DH':t('ask')].filter(Boolean).join(' · ');
+ $('art2').innerHTML=pic(v,'star'); $('slideadd').dataset.id=v.id;
+}
 function renderChips(){
  $('chips').innerHTML=cats.map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${t(c)}</button>`).join('');
 }
@@ -498,10 +517,10 @@ function renderGrid(){
  $('bfilter').innerHTML=brand?`<span class="filter">${t('brand')} : ${esc(brand)} <button id="clrb" aria-label="×">×</button></span>`:'';
  $('circles').innerHTML=circ.map(([c,id])=>`<button data-go="${c}" aria-pressed="${c===cat}"><span class="c">${mini(id)}</span>${t(c)}</button>`).join('');
  $('grid').innerHTML=list.length?list.map(p=>`<article class="card">
-  <div class="pic">${p.tag?`<span class="tag">${t(p.tag)}</span>`:''}${bottle(p)}</div>
-  <div class="body"><span class="brandn">${esc(p.b)}</span><h3>${esc(p.n)}</h3><span class="meta">${t(p.c)}${p.ml?' · '+esc(p.ml):''}</span>
+  <div class="pic">${p.out?`<span class="tag out">${t('out')}</span>`:p.tag?`<span class="tag">${t(p.tag)}</span>`:''}${pic(p)}</div>
+  <div class="body"><span class="brandn">${esc(p.b)}</span><h3>${esc(p.n)}</h3><span class="meta">${t(p.c)||''}${p.ml?' · '+esc(p.ml):''}</span>
   <div class="row">${p.price?`<span class="price">${p.price} DH</span>`:`<span class="price ask">${t('ask')}</span>`}
-  <button class="add" data-id="${p.id}">${t('add')}</button></div></div></article>`).join(''):`<p class="empty">${t('none')}</p>`;
+  <button class="add" data-id="${esc(p.id)}"${p.out?' disabled':''}>${p.out?t('out'):t('add')}</button></div></div></article>`).join(''):`<p class="empty">${t('none')}</p>`;
 }
 function renderMenu(){
  const items=[['news',0],['femme',0],['homme',0],['niche',0],['decant',0],['acc',0]];
@@ -548,14 +567,13 @@ function applyLang(){
  for(const [a,b] of [['lfr','lar'],['mlfr','mlar']]){$(a).setAttribute('aria-pressed',lang==='fr');$(b).setAttribute('aria-pressed',lang==='ar')}
  document.querySelectorAll('[data-t]').forEach(el=>{ if(!el.dataset.fr) el.dataset.fr=el.textContent; el.textContent=lang==='fr'?el.dataset.fr:(TXT.ar[el.dataset.t]||el.dataset.fr) });
  const s=$('q'); if(!s.dataset.fr) s.dataset.fr=s.placeholder; s.placeholder=lang==='fr'?s.dataset.fr:TXT.arp.search;
- $('art2').innerHTML=mini('mb-sig');
  $('art3').innerHTML=mini('jpg-sc')+mini('mfk-br')+mini('gv-int');
  $('art4').innerHTML=mini('ac-sac')+mini('ky-v28')+mini('dr-sv');
  for(const id of ['herowa','fab','fwa','menuwa']) $(id).href=waLink(t('hi'));
  for(const id of ['decantwa','decantwa2']) $(id).href=waLink(t('decmsg'));
  $('promo').textContent=t('promo')[pi%4];
  try{localStorage.setItem('as_lang',lang)}catch(e){}
- renderChips();renderGrid();renderReviews();renderFaq();renderCart();renderMenu();
+ renderChips();renderGrid();renderReviews();renderFaq();renderCart();renderMenu();renderStar();
 }
 
 let tm, pi=0;
@@ -582,13 +600,12 @@ $('circles').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('bfilter').addEventListener('click',e=>{if(e.target.id==='clrb'){brand='';renderGrid()}});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('catalogue').scrollIntoView()}});
 $('q').addEventListener('search',()=>$('catalogue').scrollIntoView());
-$('slideadd').addEventListener('click',()=>{cart['mb-sig']=(cart['mb-sig']||0)+1;renderCart();toast(t('added'))});
+$('slideadd').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;if(!id)return;cart[id]=(cart[id]||0)+1;renderCart();toast(t('added'))});
 // bannière
-const tr=$('track'), sl=[...tr.children];
-$('dots').innerHTML=sl.map((_,i)=>`<button data-i="${i}" aria-label="${i+1}"></button>`).join('');
+const tr=$('track'), vis=()=>[...tr.children].filter(x=>!x.hidden);
 const cur=()=>Math.round(Math.abs(tr.scrollLeft)/tr.clientWidth);
-const show=i=>{i=(i+sl.length)%sl.length;tr.scrollTo({left:(lang==='ar'?-1:1)*i*tr.clientWidth,behavior:'smooth'})};
-const mark=()=>{const c=cur();[...$('dots').children].forEach((d,i)=>d.setAttribute('aria-current',i===c))};
+const show=i=>{const n=vis().length;i=(i+n)%n;tr.scrollTo({left:(lang==='ar'?-1:1)*i*tr.clientWidth,behavior:'smooth'})};
+const mark=()=>{const n=vis().length;if($('dots').children.length!==n)$('dots').innerHTML=vis().map((_,i)=>`<button data-i="${i}" aria-label="${i+1}"></button>`).join('');const c=cur();[...$('dots').children].forEach((d,i)=>d.setAttribute('aria-current',i===c))};
 tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(mark,80)});
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);pause()}});
 $('sprev').addEventListener('click',()=>{show(cur()-1);pause()});$('snext').addEventListener('click',()=>{show(cur()+1);pause()});
@@ -610,9 +627,10 @@ $('rvp').addEventListener('click',()=>rvStep(-1));$('rvn').addEventListener('cli
 $('rv').addEventListener('keydown',e=>{if(e.key==='ArrowRight')rvStep(1);if(e.key==='ArrowLeft')rvStep(-1)});
 $('rv').tabIndex=0;
 
-addEventListener('claude:export',e=>e.detail.setRows('#grid',P.map(p=>({Marque:p.b,Produit:p.n,Catégorie:T.fr[p.c],Prix:p.price?p.price+' DH':'Prix sur WhatsApp'}))));
+addEventListener('claude:export',e=>e.detail.setRows('#grid',P.map(p=>({Marque:p.b,Produit:p.n,Catégorie:T.fr[p.c]||'',Prix:p.price?p.price+' DH':'Prix sur WhatsApp'}))));
 
 applyLang();
+fetch('products.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d)){P=d.filter(p=>p&&p.id&&p.n);calcBrands();applyLang();mark()}}).catch(()=>{});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
